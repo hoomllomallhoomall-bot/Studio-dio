@@ -1,0 +1,15 @@
+name = "studio-dio-ai"
+main = "worker/index.mjs"
+compatibility_date = "2026-12-31"
+
+[vars]
+ALLOWED_ORIGINS = "https://localhost,capacitor://localhost"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "studio-dio-ai"
+database_id = "replace-with-your-cloudflare-d1-database-id"
+migrations_dir = "worker/migrations"
+
+[triggers]
+crons = ["0 4 * * *"]

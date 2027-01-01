@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#18191c" />
+    <meta name="description" content="A touch-friendly project editor for Studio Dio." />
+    <link rel="icon" href="data:," />
+    <title>Studio Dio</title>
+  </head>
+  <body>
+    <section id="homeView" class="home-view">
+      <header class="home-header">
+        <button class="brand home-brand" data-action="home" aria-label="Studio Dio home">
+          <span class="brand-mark" aria-hidden="true">SD</span>
+          <span><strong>Studio Dio</strong><small>Project editor</small></span>
+        </button>
+        <div class="home-header-actions">
+          <button id="settingsButton" class="icon-button" aria-label="Settings" title="Settings">⚙</button>
+          <button class="profile-chip" data-action="profile">Guest <span aria-hidden="true">⌄</span></button>
+        </div>
+      </header>
+
+      <main class="home-content">
+        <div class="home-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="homeSearch" type="search" placeholder="Search templates, places, files..." aria-label="Search templates and projects" />
+        </div>
+        <nav id="homeCategories" class="category-tabs" aria-label="Template categories">
+          <button class="category active" data-category="All">All</button>
+          <button class="category" data-category="Blank">Blank</button>
+          <button class="category" data-category="Gameplay">Gameplay</button>
+          <button class="category" data-category="Themed">Themed</button>
+        </nav>
+
+        <section id="templatesSection" class="home-section">
+          <div class="section-heading"><div><h1>Start creating</h1><p>Choose a template to open a new project.</p></div></div>
+          <div id="templateGrid" class="template-grid" aria-live="polite"></div>
+        </section>
+
+        <section id="filesSection" class="home-section" hidden>
+          <div class="section-heading"><div><h1>Recent files</h1><p>Projects saved on this device.</p></div><button id="importFromHome" class="secondary-button">Import project</button></div>
+          <div id="projectList" class="project-list"></div>
+        </section>
+
+        <section id="cloudSection" class="home-section cloud-section" hidden>
+          <h1>Cloud projects</h1>
+          <p>Cloud sync is not connected in this build. Your projects stay on this device until a cloud service is configured.</p>
+          <button id="cloudExport" class="secondary-button">Export a local backup</button>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="Home"><span aria-hidden="true">⌂</span>Home</button>
+        <button class="nav-item" data-page="Templates"><span aria-hidden="true">▦</span>Templates</button>
+        <button class="nav-item" data-page="Files"><span aria-hidden="true">▱</span>Files</button>
+        <button class="nav-item" data-page="Cloud"><span aria-hidden="true">◎</span>Cloud</button>
+      </nav>
+    </section>
+
+    <section id="editorView" class="editor-view" hidden>
+      <header class="editor-header">
+        <button id="homeButton" class="icon-button" aria-label="Back to home" title="Home">⌂</button>
+        <div class="editor-brand"><strong>Studio Dio</strong><span id="projectName">Untitled Project</span></div>
+        <button id="propertiesButton" class="icon-button" aria-label="Toggle Properties" title="Properties">⚙</button>
+        <button id="saveButton" class="primary-button">Save</button>
+        <button id="menuButton" class="icon-button mobile-only" aria-label="Toggle Explorer" title="Explorer">☰</button>
+      </header>
+
+      <nav id="menuBar" class="menu-bar" aria-label="Application menus">
+        <div class="menu-brand-mark" aria-hidden="true">SD</div>
+        <div class="menu-root">
+          <button class="menu-trigger" data-menu="File">File</button>
+          <button class="menu-trigger" data-menu="Edit">Edit</button>
+          <button class="menu-trigger" data-menu="View">View</button>
+          <button class="menu-trigger" data-menu="Plugins">Plugins</button>
+          <button class="menu-trigger" data-menu="Test">Test</button>
+          <button class="menu-trigger" data-menu="Window">Window</button>
+          <button class="menu-trigger" data-menu="Help">Help</button>
+        </div>
+        <span class="menu-project-name" id="menuProjectName"></span>
+        <div id="menuPopup" class="menu-popup" hidden></div>
+      </nav>
+
+      <nav id="ribbonTabs" class="ribbon-tabs" aria-label="Editor tabs">
+        <button class="ribbon-tab active" data-ribbon="Home">Home</button>
+        <button class="ribbon-tab" data-ribbon="Model">Model</button>
+        <button class="ribbon-tab" data-ribbon="Avatar">Avatar</button>
+        <button class="ribbon-tab" data-ribbon="UI">UI</button>
+        <button class="ribbon-tab" data-ribbon="Script">Script</button>
+        <button class="ribbon-tab" data-ribbon="Plugins">Plugins</button>
+      </nav>
+
+      <div id="ribbonTools" class="ribbon-tools" aria-label="Editor tools">
+        <div class="tool-group" aria-label="Transform tools">
+          <button class="tool-button active" data-tool="Select"><span aria-hidden="true">↖</span>Select</button>
+          <button class="tool-button" data-tool="Move"><span aria-hidden="true">✥</span>Move</button>
+          <button class="tool-button" data-tool="Scale"><span aria-hidden="true">⛶</span>Scale</button>
+          <button class="tool-button" data-tool="Rotate"><span aria-hidden="true">⟳</span>Rotate</button>
+          <button class="tool-button" data-tool="Transform"><span aria-hidden="true">◇</span>Transform</button>
+        </div>
+        <div class="tool-group build-tools" aria-label="Create and edit">
+          <button class="tool-button" data-action="add-part"><span aria-hidden="true">▰</span>Part</button>
+          <button class="tool-button" data-action="add-terrain"><span aria-hidden="true">▲</span>Terrain</button>
+          <button class="tool-button" data-action="add-character"><span aria-hidden="true">♙</span>Character</button>
+          <button class="tool-button" data-action="add-gui"><span aria-hidden="true">▣</span>GUI</button>
+          <button class="tool-button" data-action="add-script"><span aria-hidden="true">{ }</span>Script</button>
+          <button class="tool-button" data-action="import"><span aria-hidden="true">⇧</span>Import</button>
+          <button class="tool-button" data-action="material"><span aria-hidden="true">▧</span>Material</button>
+          <button class="tool-button" data-action="color"><span aria-hidden="true">◉</span>Color</button>
+          <button class="tool-button" data-action="group"><span aria-hidden="true">▣</span>Group</button>
+          <button class="tool-button" data-action="lock"><span aria-hidden="true">▣</span>Lock</button>
+        </div>
+      </div>
+
+      <main class="editor-layout">
+        <aside id="explorerPanel" class="dock-panel explorer-panel" aria-label="Explorer">
+          <div class="dock-heading"><strong>Explorer</strong><button class="panel-close" data-panel="explorerPanel" aria-label="Close Explorer">×</button></div>
+          <label class="panel-search"><span aria-hidden="true">⌕</span><input id="explorerSearch" type="search" placeholder="Search" aria-label="Search Explorer" /></label>
+          <div id="objectList" class="object-list"></div>
+        </aside>
+
+        <section class="workspace-section" aria-label="Workspace">
+          <div class="workspace-toolbar">
+            <button id="deleteObject" class="small-tool" title="Delete selected object">Delete</button>
+            <button id="playButton" class="small-tool" title="Start test mode">▶ Test</button>
+            <button id="hideUiButton" class="small-tool" title="Hide editing interface">Hide UI</button>
+            <button id="showUiButton" class="small-tool show-ui-button" title="Restore editing interface" hidden>Show UI</button>
+            <button id="fullscreenWorkspace" class="small-tool" title="Toggle fullscreen workspace">Fullscreen</button>
+            <button id="gridSnapButton" class="small-tool" title="Toggle grid snapping">Snap: On</button>
+          </div>
+          <canvas id="sceneCanvas" aria-label="Studio Dio workspace. Drag objects to move them."></canvas>
+          <div class="camera-controls" aria-label="Camera controls">
+            <button id="zoomIn" aria-label="Zoom in">+</button>
+            <button id="zoomOut" aria-label="Zoom out">−</button>
+            <button id="resetCamera" aria-label="Reset camera">⌂</button>
+          </div>
+            <div id="touchHint" class="touch-hint">Drag to edit · drag empty space to pan · use + / − to zoom</div>
+            <button id="assistantToggle" class="assistant-toggle" aria-label="Open Studio Dio AI assistant" title="AI assistant">
+              <span class="robot-3d" aria-hidden="true"><i class="robot-antenna"></i><i class="robot-head"><b></b><b></b></i><i class="robot-body"></i></span>
+            </button>
+            <section id="assistantPanel" class="assistant-panel" aria-label="Studio Dio AI assistant" hidden>
+              <header class="assistant-header">
+                <span class="robot-avatar" aria-hidden="true"><i></i><i></i></span>
+                <span class="assistant-title"><strong>Dio Assistant</strong><small id="assistantStatus">Not connected</small></span>
+                <button id="assistantClose" class="panel-close" aria-label="Close assistant">×</button>
+              </header>
+              <div id="assistantDisconnected" class="assistant-disconnected">
+                <p>Connect your OpenAI account through a deployed HTTPS backend to start chatting. Your API key is never saved in this app.</p>
+                <button id="assistantSettings" class="secondary-button">AI Connections</button>
+              </div>
+              <div id="assistantConnected" class="assistant-connected" hidden>
+                <nav class="assistant-modes" aria-label="Assistant mode">
+                  <button class="assistant-mode active" data-ai-mode="chat">Chat</button>
+                  <button class="assistant-mode" data-ai-mode="edit">Edit</button>
+                </nav>
+                <div id="assistantMessages" class="assistant-messages" aria-live="polite"></div>
+                <form id="assistantForm" class="assistant-form">
+                  <textarea id="assistantInput" rows="2" maxlength="4000" placeholder="Ask Dio about your project..." aria-label="Message the AI assistant"></textarea>
+                  <button id="assistantSend" class="primary-button" type="submit">Send</button>
+                </form>
+              </div>
+            </section>
+        </section>
+
+        <aside id="propertiesPanel" class="dock-panel inspector-panel" aria-label="Properties">
+          <div class="dock-heading"><strong>Properties</strong><button class="panel-close" data-panel="propertiesPanel" aria-label="Close Properties">×</button></div>
+          <label class="panel-search"><span aria-hidden="true">⌕</span><input id="propertySearch" type="search" placeholder="Filter Properties" aria-label="Filter properties" /></label>
+          <div id="properties" class="properties"><p class="empty">Select an object</p></div>
+        </aside>
+      </main>
+
+      <footer class="output-dock">
+        <button class="dock-tab active" data-dock="outputPanel">Output</button>
+        <button class="dock-tab" data-dock="assetsPanel">Assets</button>
+        <div id="outputPanel" class="dock-content"><div id="outputLog" class="output-log">Studio Dio ready.</div></div>
+        <div id="assetsPanel" class="dock-content" hidden>
+          <button class="asset-action" data-action="add-part">Add Part</button>
+          <button class="asset-action" data-action="add-terrain">Add Terrain</button>
+          <button class="asset-action" data-action="add-character">Add Character</button>
+          <button class="asset-action" data-action="add-gui">Add UI Object</button>
+        </div>
+      </footer>
+    </section>
+
+    <div id="introOverlay" class="intro-overlay" hidden>
+      <div class="intro-scene" aria-hidden="true">
+        <div class="intro-sky"></div><div class="intro-grid"></div>
+        <div class="intro-part intro-part-one"></div><div class="intro-part intro-part-two"></div>
+      </div>
+      <div class="intro-copy"><span class="intro-logo">SD</span><strong>Studio Dio</strong><span>Entering Studio Dio...</span></div>
+      <button id="skipIntro" class="skip-button">Skip</button>
+    </div>
+
+    <dialog id="settingsDialog" class="settings-dialog">
+      <form method="dialog">
+        <div class="dialog-heading"><h2>Settings</h2><button class="icon-button" aria-label="Close settings">×</button></div>
+        <label class="setting-row"><span>Interface sounds</span><input id="soundEnabled" type="checkbox" /></label>
+        <label class="setting-row volume-setting"><span>Volume</span><input id="soundVolume" type="range" min="0" max="1" step="0.05" /></label>
+        <section class="ai-settings">
+          <h3>AI Connections</h3>
+          <label class="ai-setting-field">Provider
+            <select id="aiProvider" disabled><option>OpenAI</option></select>
+          </label>
+          <label class="ai-setting-field">Secure backend URL
+            <input id="aiBackendUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://your-worker.workers.dev" />
+          </label>
+          <label class="ai-setting-field">OpenAI API key
+            <input id="aiApiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Entered at connection time only" />
+          </label>
+          <div class="ai-connection-actions">
+            <button id="aiConnectButton" class="primary-button" type="button">Connect</button>
+            <button id="aiTestButton" class="secondary-button" type="button" disabled>Test</button>
+            <button id="aiDisconnectButton" class="secondary-button" type="button" disabled>Disconnect</button>
+          </div>
+          <label class="ai-setting-field">Model
+            <select id="aiModelSelect" disabled><option value="">Connect to load available models</option></select>
+          </label>
+          <p id="aiConnectionStatus" class="ai-status" role="status">Backend not connected. Deploy the Cloudflare Worker first.</p>
+          <div class="studio-session">
+            <h4>Studio session</h4>
+            <p id="studioSessionStatus" class="ai-status" role="status">No authorized project session.</p>
+            <div class="studio-session-values">
+              <label>Studio Link<input id="studioLink" readonly /></label>
+              <label>Touch Code<input id="touchCode" readonly /></label>
+            </div>
+            <div class="ai-connection-actions">
+              <button id="generateStudioLink" class="secondary-button" type="button">Generate Studio Link</button>
+              <button id="copyStudioLink" class="secondary-button" type="button" disabled>Copy Studio Link</button>
+              <button id="generateTouchCode" class="secondary-button" type="button">Generate Touch Code</button>
+              <button id="copyTouchCode" class="secondary-button" type="button" disabled>Copy Touch Code</button>
+              <button id="openStudioConnection" class="secondary-button" type="button" disabled>Open Studio Connection</button>
+            </div>
+            <label class="ai-setting-field">Join with Touch Code
+              <input id="joinTouchCode" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code" />
+            </label>
+            <button id="joinStudioSession" class="secondary-button full-width" type="button">Join Studio Session</button>
+          </div>
+          <p class="dialog-note">The API key is sent once over HTTPS and stored encrypted by your backend. It is not saved in browser storage or included in the APK. The short-lived connection token is stored locally.</p>
+        </section>
+        <p class="dialog-note">Sound effects are generated locally. Cloud sync and account sign-in are not configured.</p>
+        <button class="primary-button dialog-done">Done</button>
+      </form>
+    </dialog>
+
+    <dialog id="scriptDialog" class="settings-dialog script-dialog">
+      <form method="dialog">
+        <div class="dialog-heading"><h2>Script</h2><button class="icon-button" aria-label="Close script editor">×</button></div>
+        <p class="dialog-note">Script text is stored with the project. Luau execution is not available in this editor.</p>
+        <textarea id="scriptText" spellcheck="false" aria-label="Script source"></textarea>
+        <button id="saveScript" class="primary-button dialog-done" value="save">Save script</button>
+      </form>
+    </dialog>
+
+    <input id="projectFile" type="file" accept=".json,application/json" hidden />
+    <input id="colorPicker" type="color" hidden />
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
