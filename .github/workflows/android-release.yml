@@ -72,21 +72,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish APK release
-        if: startsWith(github.ref, 'refs/tags/')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="${GITHUB_REF_NAME}"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" Studio-Dio-Android.apk --repo "$GITHUB_REPOSITORY" --clobber
-          else
-            gh release create "$TAG" Studio-Dio-Android.apk \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "Studio Dio $TAG" \
-              --notes "Installable Android debug-signed APK for testing. This is not a Play Store production-signed build."
-          fi
-
       - name: Install and launch on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -99,3 +84,36 @@ jobs:
             adb shell am start -n com.studiodio.app/.MainActivity
             sleep 8
             adb shell pidof com.studiodio.app
+            adb logcat -d -t 2000 | grep -E 'Studio Dio ready|Opened "Untitled Project"|V8\\b|chromium' | tail -20 || true
+
+      - name: Publish APK release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          NOTES=$(cat <<'EOF'
+          ## Studio Dio Android preview
+
+          Installable Android debug-signed APK, built with Android SDK 36 and verified on an API 36 emulator. This is a testing release, not a Play Store production-signed package.
+
+          ### Included
+          - Capacitor Android app containing the Studio Dio project editor.
+          - Local project creation, editing, saving, JSON import/export, and responsive editor UI.
+          - Existing optional OpenAI Worker integration.
+
+          ### Not ready / not verified in this release
+          - Account creation, login, and password recovery are not connected to routed backend endpoints.
+          - Studio Link / Touch Code authorization is incomplete; do not use for sharing private projects.
+          - Roblox authentication and publishing, full 3D runtime, Luau execution, and cloud collaboration are not implemented.
+          - APK is debug-signed; do not install as a production or Play Store build.
+          EOF
+          )
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" Studio-Dio-Android.apk --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" Studio-Dio-Android.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Studio Dio $TAG" \
+              --notes "$NOTES"
+          fi
